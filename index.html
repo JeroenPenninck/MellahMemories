@@ -1807,7 +1807,7 @@ $m("mpPP").onclick=()=>{if(ai===null)return load(0,0);A.paused?A.play():A.pause(
 $m("mpPrev").onclick=()=>{if(A.currentTime>3){A.currentTime=0}else step(-1)};
 $m("mpNext").onclick=()=>step(1);
 /* music tip balloon */
-{const TIPS=["Fancy some music while you play? 🎶","Judeo-Arabic songs, ready to play.","Synagogue chant and liturgical songs, right here.","Andalusian classical music, just a tap away.","Piyyutim, prayers and holiday songs to play along.","Chaabi, malouf and Mizrahi pop: find them under Music."];
+{const TIPS=["Fancy some music while you play? 🎶","Judeo-Arabic songs, ready to play.","Synagogue chant and liturgical songs, right here.","Andalusian classical music, just a tap away.","Piyyutim, prayers and holiday songs to play along.","Chaabi, malouf, jazz and pop: find them under Music."];
  const tip=$m("mpTip"),txt=$m("mpTipT");let n=0,off=false,hideT=null;
  try{off=localStorage.getItem("mmTipOff")==="1"}catch(e){}
  const hide=()=>{tip.classList.remove("show")};
@@ -1849,11 +1849,6 @@ const LINKS=[
  {n:"Patrick Bruel",d:"Tlemcen · French pop star",q:"Patrick Bruel"},
  {n:"Jean-Marc Luisada",d:"Bizerte · classical pianist, known for Chopin",q:"Jean-Marc Luisada Chopin"},
  {n:"Aliza Laouiza Mamo",d:"Djerba · recorded the Djerban song \"Tel Aviv\"",q:"Aliza Mamo Tel Aviv Djerba"},
- {h:"Also worth hearing"},
- {n:"Raymonde El Bidaouia",d:"Moroccan chaabi star from Casablanca",q:"Raymonde El Bidaouia"},
- {n:"Neta Elkayam",d:"Israeli singer, songs in Moroccan Darija",q:"Neta Elkayam"},
- {n:"Zehava Ben",d:"Israeli Mizrahi pop with Moroccan roots",q:"Zehava Ben"},
- {n:"Emil Zrihan",d:"Rabat-born singer of Andalusian and matrouz songs",q:"Emil Zrihan"},
  {h:"Pesach"},
  {n:"Bibhilu Yatsanu",d:"Moroccan Seder song, sung while the plate passes over everyone's head",q:"Bibhilu Yatsanu Mimitsrayim Moroccan"},
  {n:"Quién supiese",d:"\"Who knows one\" in Ladino, from the Sephardi Seder",q:"Quien supiese Ladino Pesach"}];
