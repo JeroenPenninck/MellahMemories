@@ -321,6 +321,7 @@ body.oncover header{display:none}
 @keyframes drawin{to{stroke-dashoffset:0}}
 .ws{fill:none;stroke:var(--muted);stroke-width:.6;stroke-dasharray:3 3;opacity:.55}
 .mlabel{font:600 12px Inter,sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:2.6px;stroke-linejoin:round}
+.mlabel.plabel{font:500 9.5px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;fill:var(--muted);stroke-width:2.2px}
 .sea{font:italic 10px Inter,sans-serif;fill:var(--muted);opacity:.7;text-anchor:middle}
 .arrow{fill:none;stroke:var(--blue);stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset 1.6s ease,opacity .3s}
 .arrow.show{stroke-dashoffset:0;opacity:1}
@@ -1582,7 +1583,7 @@ function makeStory(root,id,slides,hooks){
   }
   function go(i){
     pend.forEach(clearTimeout); pend=[];
-    idx=Math.max(0,Math.min(slides.length-1,i)); elapsed=0;
+    const from=idx; idx=Math.max(0,Math.min(slides.length-1,i)); elapsed=0;
     const s=slides[idx];
     qa(".segs b").forEach((b,k)=>b.style.width=k<idx?"100%":"0");
     root.classList.toggle("sfull",!!s.full);
@@ -1594,12 +1595,12 @@ function makeStory(root,id,slides,hooks){
     (s.soft||[]).forEach(c=>q(`.land[data-c="${c}"]`).classList.add("soft"));
     (s.on||[]).forEach((c,k)=>later(()=>q(`.land[data-c="${c}"]`).classList.add(cls),s.stagger?600+k*gap:200));
     qa(".arrow,.alabel").forEach(a=>a.classList.toggle("show",(s.arrows||[]).includes(a.dataset.a)));
-    const g=q(".dots"); if(!s.morph)g.innerHTML="";
+    const g=q(".dots"), morph=s.morph&&from===idx-1; if(!morph)g.innerHTML=""; // only morph when coming forward from the slide before
     else later(()=>g.querySelectorAll(".dot").forEach(c=>c.classList.remove("dot-city","dot-map","dot-then")),500); // the dots you played turn yellow
     const have=new Set([...g.querySelectorAll("circle")].map(c=>c.getAttribute("cx")+","+c.getAttribute("cy")));
     const dots=(typeof s.dots==="function"?s.dots():(s.dots||[])).filter(d=>!have.has(PROJ(d[0],d[1]).join(",")));
-    const t0=s.morph?1600:300;
-    dots.forEach((d,k)=>{const [x,y]=PROJ(d[0],d[1]);if(d[2])g.insertAdjacentHTML("beforeend",`<text class="mlabel" x="${+x+(d[4]?d[4]+8:6)}" y="${+y+4}" text-anchor="start" style="text-anchor:start">${d[2]}</text>`);
+    const t0=morph?1600:300;
+    dots.forEach((d,k)=>{const [x,y]=PROJ(d[0],d[1]);if(d[2])g.insertAdjacentHTML("beforeend",`<text class="mlabel plabel" x="${+x+(d[4]?d[4]+8:6)}" y="${+y+4}" text-anchor="start" style="text-anchor:start">${d[2]}</text>`);
       g.insertAdjacentHTML("beforeend",`<circle class="dot${s.twinkle?" tw":""}${d[3]?" "+d[3]:""}" cx="${x}" cy="${y}" r="${d[4]||(s.twinkle?4:3)}"/>`);
       const el=g.lastElementChild; later(()=>el.classList.add("show"),t0+k*Math.min(220,2600/dots.length));});
     const P=q(".pills"); P.innerHTML=""; P.classList.toggle("slow",!!s.slow);
