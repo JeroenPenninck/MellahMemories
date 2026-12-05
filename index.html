@@ -282,10 +282,10 @@ body.oncover header{display:none}
 .cmsum{padding-left:1.1em;margin:10px 0 0}.cmsum li{margin-bottom:4px}
 .tlend{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--terra);border-radius:8px;padding:6px}.tlend.top{margin-bottom:8px}.tlend.bot{margin-top:8px}
 .tlg{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
-.tlc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;touch-action:none;transition:background .2s}
+.tlc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;transition:background .2s}
 .tlc.drag{box-shadow:0 6px 18px rgba(0,0,0,.15);position:relative;z-index:2;transition:none}
 .tlc.ok{background:#e6f4ea;border-color:#7cc08f}.tlc.bad{background:#fbe9e7;border-color:#e0a397}
-.tlh{cursor:grab;font-size:1.3rem;color:#999;padding:4px;user-select:none}
+.tlh{cursor:grab;font-size:1.3rem;color:#999;padding:4px;user-select:none;touch-action:none}
 .tlt{flex:1;display:flex;flex-direction:column;gap:2px}.tld{font-weight:600;color:var(--accent,#c4532c)}
 .tlarr{display:flex;flex-direction:column;gap:4px}.tlb{border:1px solid var(--line);background:#faf7f2;border-radius:6px;width:34px;height:28px;cursor:pointer}.tlb:disabled{opacity:.35;cursor:default}
 .tlmark{font-size:1.3rem;font-weight:700}.tlans{padding-left:1.2em;margin:0}.tlans li{margin-bottom:8px}
@@ -1191,7 +1191,7 @@ function playTimeline(){
   </div><div id="tlres"></div>`;
   const ol=$("tl");
   const render=()=>{ol.innerHTML=order.map((c,i)=>`<li class="tlc" data-i="${i}">
-      <span class="tlh" aria-hidden="true">⠿</span>
+      ${done?"":`<span class="tlh" aria-hidden="true">⠿</span>`}
       <div class="tlt"><b>${esc(c.t)}</b><span class="small">${FLAGS[c.c]||""} ${esc(c.c)}</span>${done?`<div class="tld">${esc(c.d)}</div>`:""}</div>
       ${done?`<span class="tlmark">${c._ok?"✓":"✗"}</span>`:`<span class="tlarr"><button class="tlb" data-mv="-1" data-i="${i}" aria-label="Move up" ${i===0?"disabled":""}>▲</button><button class="tlb" data-mv="1" data-i="${i}" aria-label="Move down" ${i===order.length-1?"disabled":""}>▼</button></span>`}
     </li>`).join("");
