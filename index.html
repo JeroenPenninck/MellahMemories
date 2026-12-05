@@ -331,6 +331,7 @@ body.oncover header{display:none}
 .dot.show{transform:scale(1)}
 .dot.dot-map{fill:#2f7fd0;stroke:#fff;stroke-width:.8}
 .dot.dot-then{fill:#2e9e6a;stroke:#fff;stroke-width:.8}
+.dot.dot-now{fill:#fff;stroke:var(--ink);stroke-width:1.6}
 .mapkey.then{background:#2e9e6a}
 .mapkey{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:#2f7fd0;vertical-align:-.05em}
 .dot.tw{animation:tw 1.4s ease-in-out infinite alternate}
@@ -1598,8 +1599,8 @@ function makeStory(root,id,slides,hooks){
     const have=new Set([...g.querySelectorAll("circle")].map(c=>c.getAttribute("cx")+","+c.getAttribute("cy")));
     const dots=(typeof s.dots==="function"?s.dots():(s.dots||[])).filter(d=>!have.has(PROJ(d[0],d[1]).join(",")));
     const t0=s.morph?1600:300;
-    dots.forEach((d,k)=>{const [x,y]=PROJ(d[0],d[1]);if(d[2])g.insertAdjacentHTML("beforeend",`<text class="mlabel" x="${+x+6}" y="${+y+4}" text-anchor="start" style="text-anchor:start">${d[2]}</text>`);
-      g.insertAdjacentHTML("beforeend",`<circle class="dot${s.twinkle?" tw":""}${d[3]?" "+d[3]:""}" cx="${x}" cy="${y}" r="${s.twinkle?4:3}"/>`);
+    dots.forEach((d,k)=>{const [x,y]=PROJ(d[0],d[1]);if(d[2])g.insertAdjacentHTML("beforeend",`<text class="mlabel" x="${+x+(d[4]?d[4]+8:6)}" y="${+y+4}" text-anchor="start" style="text-anchor:start">${d[2]}</text>`);
+      g.insertAdjacentHTML("beforeend",`<circle class="dot${s.twinkle?" tw":""}${d[3]?" "+d[3]:""}" cx="${x}" cy="${y}" r="${d[4]||(s.twinkle?4:3)}"/>`);
       const el=g.lastElementChild; later(()=>el.classList.add("show"),t0+k*Math.min(220,2600/dots.length));});
     const P=q(".pills"); P.innerHTML=""; P.classList.toggle("slow",!!s.slow);
     (s.pills||[]).forEach((p,k)=>{
@@ -1674,6 +1675,7 @@ const OUTRO=[
   pills:ALLC.map(c=>({c,to:PEAK[c]})),
   h:()=>`<p>Around 1948, more than 600,000 Jews lived in the lands you just travelled through, after two thousand years of shared history. Each yellow dot is one of the ${CITIES.length} places in this game.</p>`},
  {t:"What is",tl:97,dur:13000,soft:ALLC,
+  dots:()=>["Casablanca","Djerba"].map(n=>{const c=CITIES.find(x=>x.name===n);return [...c.xy,n,"dot-now",6]}),
   pills:[{c:"Morocco",from:PEAK.Morocco,to:2000,txt:"about 2,000"},{c:"Algeria",from:PEAK.Algeria,to:50,txt:"a few dozen"},{c:"Tunisia",from:PEAK.Tunisia,to:1500,txt:"about 1,500"},{c:"Libya",from:PEAK.Libya,to:0,txt:"none"},{c:"Egypt",from:PEAK.Egypt,to:20,txt:"a handful"}],
   h:`<p>Today fewer than 5,000 remain, most of them in Casablanca and on Djerba. In most of the towns you played, no Jewish family lives there any more.</p>`},
  {t:"Where the families went",tl:97,dur:13000,soft:ALLC,arrows:["il","fr","ca"],
