@@ -327,7 +327,7 @@ body.oncover header{display:none}
 .ahp{fill:var(--blue)}
 .alabel{font:600 11px Inter,sans-serif;fill:var(--blue);opacity:0;transition:opacity .6s .9s;paint-order:stroke;stroke:var(--card);stroke-width:2.4px}
 .alabel.show{opacity:1}
-.dot{fill:var(--gold);stroke:var(--ink);stroke-width:.6;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .5s}
+.dot{fill:var(--gold);stroke:var(--ink);stroke-width:.6;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .5s,fill 1.2s ease,stroke 1.2s ease,stroke-width 1.2s ease}
 .dot.show{transform:scale(1)}
 .dot.dot-map{fill:#2f7fd0;stroke:#fff;stroke-width:.8}
 .dot.dot-then{fill:#2e9e6a;stroke:#fff;stroke-width:.8}
@@ -1593,11 +1593,14 @@ function makeStory(root,id,slides,hooks){
     (s.soft||[]).forEach(c=>q(`.land[data-c="${c}"]`).classList.add("soft"));
     (s.on||[]).forEach((c,k)=>later(()=>q(`.land[data-c="${c}"]`).classList.add(cls),s.stagger?600+k*gap:200));
     qa(".arrow,.alabel").forEach(a=>a.classList.toggle("show",(s.arrows||[]).includes(a.dataset.a)));
-    const g=q(".dots"); g.innerHTML="";
-    const dots=typeof s.dots==="function"?s.dots():(s.dots||[]);
+    const g=q(".dots"); if(!s.morph)g.innerHTML="";
+    else later(()=>g.querySelectorAll(".dot").forEach(c=>c.classList.remove("dot-city","dot-map","dot-then")),500); // the dots you played turn yellow
+    const have=new Set([...g.querySelectorAll("circle")].map(c=>c.getAttribute("cx")+","+c.getAttribute("cy")));
+    const dots=(typeof s.dots==="function"?s.dots():(s.dots||[])).filter(d=>!have.has(PROJ(d[0],d[1]).join(",")));
+    const t0=s.morph?1600:300;
     dots.forEach((d,k)=>{const [x,y]=PROJ(d[0],d[1]);if(d[2])g.insertAdjacentHTML("beforeend",`<text class="mlabel" x="${+x+6}" y="${+y+4}" text-anchor="start" style="text-anchor:start">${d[2]}</text>`);
       g.insertAdjacentHTML("beforeend",`<circle class="dot${s.twinkle?" tw":""}${d[3]?" "+d[3]:""}" cx="${x}" cy="${y}" r="${s.twinkle?4:3}"/>`);
-      const el=g.lastElementChild; later(()=>el.classList.add("show"),300+k*Math.min(220,2600/dots.length));});
+      const el=g.lastElementChild; later(()=>el.classList.add("show"),t0+k*Math.min(220,2600/dots.length));});
     const P=q(".pills"); P.innerHTML=""; P.classList.toggle("slow",!!s.slow);
     (s.pills||[]).forEach((p,k)=>{
       P.insertAdjacentHTML("beforeend",`<div class="pill${p.wide?" wide":""}">${p.c}<b></b></div>`);
@@ -1666,9 +1669,10 @@ const OUTRO=[
      :`<tr><td>${EXTRAS[h.k].icon} ${esc(EXTRAS[h.k].name)}</td><td class="small">${esc(h.detail||"")}</td><td class="n"><b>${h.pts??0}</b>/10</td></tr>`).join("")}
    ${(s=>s?`<tr class="ospeed"><td>⏱ Speed bonus</td><td class="small">${fmtT(elapsed())}: ${s.pts===10?"within 6 minutes, the full bonus":s.pts===0?"over 15 minutes, no bonus this time":`${Math.ceil((elapsed()-360)/60)} minute${Math.ceil((elapsed()-360)/60)===1?"":"s"} over 6:00, so ${10-s.pts} point${10-s.pts===1?"":"s"} off`}</td><td class="n"><b>${s.pts}</b>/10</td></tr>`:"")(state.hist.find(h=>h.k==="speed"))}</tbody></table>
    ${state.t1?`<div class="oshare"><a class="lishare" href="${liShareUrl()}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>Share your score on LinkedIn</a><span class="small">Opens LinkedIn with a post you can edit first.</span></div>`:""}</div>`}},
- {t:"What was",tl:81,dur:10000,on:ALLC,
+ {t:"What was",tl:81,dur:10000,on:ALLC,morph:true,
+  dots:()=>CITIES.map(c=>[...c.xy,c.name==="Timbuktu"?"Timbuktu":""]),
   pills:ALLC.map(c=>({c,to:PEAK[c]})),
-  h:`<p>Around 1948, more than 600,000 Jews lived in the lands you just travelled through, after two thousand years of shared history.</p>`},
+  h:()=>`<p>Around 1948, more than 600,000 Jews lived in the lands you just travelled through, after two thousand years of shared history. Each yellow dot is one of the ${CITIES.length} places in this game.</p>`},
  {t:"What is",tl:97,dur:13000,soft:ALLC,
   pills:[{c:"Morocco",from:PEAK.Morocco,to:2000,txt:"about 2,000"},{c:"Algeria",from:PEAK.Algeria,to:50,txt:"a few dozen"},{c:"Tunisia",from:PEAK.Tunisia,to:1500,txt:"about 1,500"},{c:"Libya",from:PEAK.Libya,to:0,txt:"none"},{c:"Egypt",from:PEAK.Egypt,to:20,txt:"a handful"}],
   h:`<p>Today fewer than 5,000 remain, most of them in Casablanca and on Djerba. In most of the towns you played, no Jewish family lives there any more.</p>`},
