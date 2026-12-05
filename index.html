@@ -420,7 +420,7 @@ body.oncover header{display:none}
   </header>
 
   <section id="cover" class="card cover">
-    <p class="kicker">A history game</p>
+    <p class="kicker"><span aria-hidden="true">🪬</span> A history game <span aria-hidden="true">🪬</span></p>
     <h2 class="ctitle">Mellah <span>Memories</span></h2>
     <p class="lead">A game to celebrate North African and Sephardi Jewry <svg class="mdavid" viewBox="0 0 24 24" aria-label="Star of David" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5L20.5 17H3.5z"/><path d="M12 21.5L3.5 7H20.5z"/></g></svg></p>
     <p class="cintro">For more than two thousand years, Jews lived in the cities of Morocco, Algeria, Tunisia and Libya, alongside their Muslim, Amazigh and Christian neighbours. Sephardi families who fled Spain and Portugal after 1492 joined communities that were already there. Together they shaped the music, food, language and trade of the region. This game invites you to meet the people of those cities.</p>
@@ -522,7 +522,7 @@ function renderSetup(){
       <li><b>Extra games,</b> each once per round, in a random order: ${Object.values(EXTRAS).map(e=>`${e.icon} ${e.name}`).join(", ")}.</li>
     </ol>
     <p class="small" style="margin:0">Each game is worth up to 10 points. On top of that, a <b>speed bonus</b> of up to 10 points: 10 if you finish the round within 6 minutes, then 1 point less for every extra minute. A perfect round scores 100. A place never comes up twice in the same round.</p>
-    <p style="margin:16px 0 0;font-size:1.05rem"><span aria-hidden="true">🪬 🪬 🪬</span> <b>Good luck!</b></p>
+    <p style="margin:16px 0 0;font-size:1.05rem"><b>Good luck!</b></p>
     <p style="margin:10px 0 0"><button class="btn" id="startRound">Start →</button></p>
   </div>`;
   $("startRound").onclick=chooseLevel;
