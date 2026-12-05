@@ -1614,7 +1614,6 @@ function makeStory(root,id,slides,hooks){
     q('[data-act="prev"]').style.visibility=idx?"visible":"hidden";
     {const nb=q('[data-act="next"]'),last=idx===slides.length-1;nb.style.display=last&&!hooks.end?"none":"";nb.textContent=last&&hooks.end?(hooks.endLabel||"End →"):"Next →";}
     {const ab=q('[data-act="again"]');if(ab){const first=idx===0;ab.style.display=first?"":"none";}}
-    q('[data-act="skip"]').style.display=idx===slides.length-1?"none":"";
   }
   function tick(){
     if(!playing)return;
@@ -1627,7 +1626,7 @@ function makeStory(root,id,slides,hooks){
     const b=e.target.closest("[data-act]"); if(!b)return; const a=b.dataset.act;
     if(a==="next"){if(idx===slides.length-1&&hooks.end)hooks.end();else go(idx+1);} else if(a==="prev")go(idx-1);
     else if(a==="pause")setPlaying(!playing);
-    else if(hooks[a])hooks[a]({go,last:slides.length-1});
+    else if(hooks[a])hooks[a]({go,last:slides.length-1,at:idx});
   });
   return {
     start(i){this.stop(); setPlaying(!REDUCED); go(i||0); timer=setInterval(tick,100);},
@@ -1692,7 +1691,7 @@ const OUTRO=[
 ];;
 
 const introStory=makeStory($("intro"),"intro",INTRO,{end:()=>show("game"),endLabel:"Next →",skip:()=>show("game"),start:()=>show("game")});
-const outroStory=makeStory($("outro"),"outro",OUTRO,{end:()=>show("maker"),skip:s=>s.go(s.last),again:()=>{restart();show("game")}});
+const outroStory=makeStory($("outro"),"outro",OUTRO,{end:()=>show("maker"),skip:s=>s.at===s.last?show("maker"):s.go(s.last),again:()=>{restart();show("game")}});
 $("showIntro").onclick=()=>leaveTo("intro")();
 function areYouSure(text,yesLabel,onYes){
   const ov=document.createElement("div");ov.className="lvlov";ov.setAttribute("role","alertdialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","soT");
