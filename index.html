@@ -1671,7 +1671,7 @@ const OUTRO=[
      :`<tr><td>${EXTRAS[h.k].icon} ${esc(EXTRAS[h.k].name)}</td><td class="small">${esc(h.detail||"")}</td><td class="n"><b>${h.pts??0}</b>/10</td></tr>`).join("")}
    ${(s=>s?`<tr class="ospeed"><td>⏱ Speed bonus</td><td class="small">${fmtT(elapsed())}: ${s.pts===10?"within 6 minutes, the full bonus":s.pts===0?"over 15 minutes, no bonus this time":`${Math.ceil((elapsed()-360)/60)} minute${Math.ceil((elapsed()-360)/60)===1?"":"s"} over 6:00, so ${10-s.pts} point${10-s.pts===1?"":"s"} off`}</td><td class="n"><b>${s.pts}</b>/10</td></tr>`:"")(state.hist.find(h=>h.k==="speed"))}</tbody></table>
    ${state.t1?`<div class="oshare"><a class="lishare" href="${liShareUrl()}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>Share your score on LinkedIn</a><span class="small">Opens LinkedIn with a post you can edit first.</span></div>`:""}</div>`}},
- {t:"What was",tl:81,dur:10000,on:ALLC,morph:true,
+ {t:"What was",tl:81,dur:10000,soft:ALLC,morph:true,
   dots:()=>CITIES.map(c=>[...c.xy,c.name==="Timbuktu"?"Timbuktu":""]),
   pills:ALLC.map(c=>({c,to:PEAK[c]})),
   h:()=>`<p>Around 1948, more than 600,000 Jews lived in the lands you just travelled through, after two thousand years of shared history. Each yellow dot is one of the ${CITIES.length} places in this game.</p>`},
