@@ -88,7 +88,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;width:15%}
-#histCard th:first-child{width:40%}
+#histCard .rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+#histCard .rtot{font-size:13px;color:var(--muted)}#histCard .rtot b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rlist{list-style:none;margin:0;padding:0}
+.rlist li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rlist li:last-child{border-bottom:none}
+.rnum{flex:none;width:24px;height:24px;border-radius:50%;background:var(--bg);color:var(--muted);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.rmain{flex:1;min-width:0}.rname{font-weight:600}.rsum{font-size:13px;color:var(--muted)}
+.rpts{flex:none;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--bg);color:var(--muted)}
+.rpts.hi{background:var(--ok-l);color:var(--ok)}.rpts.mid{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--warn)}
 details summary{cursor:pointer;color:var(--muted);font-size:13px}
 .foot{color:var(--muted);font-size:12.5px;margin-top:24px}
 .spin{animation:pop .5s ease}
@@ -449,8 +456,8 @@ body.oncover header{display:none}
     <div id="stage"></div>
 
     <div class="card hidden" id="histCard">
-      <div class="step">Your rounds</div>
-      <table><thead><tr><th>Round</th><th class="n">People</th><th class="n">Guess</th><th class="n">Jewish</th><th class="n">Points</th></tr></thead><tbody id="hist"></tbody></table>
+      <div class="rhead"><div class="step">Your rounds</div><div class="rtot" id="histTot"></div></div>
+      <ol class="rlist" id="hist"></ol>
     </div>
   </section>
 
@@ -1508,8 +1515,13 @@ function reveal(){
 }
 function renderHist(){
   $("histCard").classList.toggle("hidden",!state.hist.length);
-  $("hist").innerHTML=state.hist.map(h=>h.k==="speed"?`<tr><td>⏱ Speed bonus<div class="small">${esc(h.detail)}</div></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n"><b>${h.pts}</b></td></tr>`:h.c?`<tr><td>${FLAGS[h.c.country]} ${esc(h.c.name)}</td><td class="n">${h.N}</td><td class="n">${h.guess}</td><td class="n">${h.a}</td><td class="n"><b>${h.pts}</b></td></tr>`
-    :`<tr><td>${EXTRAS[h.k].icon} ${esc(EXTRAS[h.k].name)}${h.detail?`<div class="small">${esc(h.detail)}</div>`:""}</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">${h.pts==null?'<span class="small">soon</span>':`<b>${h.pts}</b>`}</td></tr>`).join("");
+  let n=state.hist.filter(h=>h.k!=="speed").length+1;
+  const pill=p=>p==null?'<span class="rpts">soon</span>':`<span class="rpts ${p>=7?"hi":p>0?"mid":""}">${p}/10</span>`;
+  const row=(num,name,sum,p)=>`<li><span class="rnum">${num}</span><div class="rmain"><div class="rname">${name}</div>${sum?`<div class="rsum">${sum}</div>`:""}</div>${pill(p)}</li>`;
+  $("hist").innerHTML=state.hist.map(h=>h.k==="speed"?row("⏱","Speed bonus",esc(h.detail),h.pts)
+    :(n--,h.c?row(n,`${FLAGS[h.c.country]||""} ${esc(h.c.name)}`,`You guessed ${h.guess} of ${h.N} · answer ${h.a}`,h.pts)
+    :row(n,`${EXTRAS[h.k].icon} ${esc(EXTRAS[h.k].name)}`,esc(h.detail||""),h.pts))).join("");
+  $("histTot").innerHTML=state.hist.length?`<b>${state.score}</b> / ${state.max} points`:"";
 }
 function finish(){if(state.t0&&!state.t1){state.t1=Date.now();const s=elapsed(),pts=speedPts(s);state.max+=10;state.score+=pts;state.hist.unshift({k:"speed",pts,detail:`Finished in ${fmtT(s)}`});renderHist();}played=true;step=plan.length;renderProgress();updateScore();show("outro");}
 function restart(){plan=[];step=-1;state={score:0,max:0,exact:0,hist:[]};renderHist();renderSetup();}
