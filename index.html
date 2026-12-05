@@ -522,7 +522,8 @@ function renderSetup(){
       <li><b>Extra games,</b> each once per round, in a random order: ${Object.values(EXTRAS).map(e=>`${e.icon} ${e.name}`).join(", ")}.</li>
     </ol>
     <p class="small" style="margin:0">Each game is worth up to 10 points. On top of that, a <b>speed bonus</b> of up to 10 points: 10 if you finish the round within 6 minutes, then 1 point less for every extra minute. A perfect round scores 100. A place never comes up twice in the same round.</p>
-    <p style="margin:16px 0 0"><button class="btn" id="startRound">Start →</button></p>
+    <p style="margin:16px 0 0;font-size:1.05rem"><span aria-hidden="true">🪬 🪬 🪬</span> <b>Good luck!</b></p>
+    <p style="margin:10px 0 0"><button class="btn" id="startRound">Start →</button></p>
   </div>`;
   $("startRound").onclick=chooseLevel;
 }
