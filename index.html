@@ -290,6 +290,7 @@ body.oncover header{display:none}
 .cmb{font:inherit;font-weight:600;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
 .cmb:hover:not(:disabled){border-color:var(--terra)}.cmb.ok{background:var(--ok-l);border-color:#7cc08f}.cmb.bad{background:var(--bad-l);border-color:#e0a397}.cmb:disabled{cursor:default}
 .cmsum{padding-left:1.1em;margin:10px 0 0}.cmsum li{margin-bottom:4px}
+.cmflags .fl+.fl{margin-left:3px}
 .tlend{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--terra);border-radius:8px;padding:6px}.tlend.top{margin-bottom:8px}.tlend.bot{margin-top:8px}
 .tlg{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .tlc{display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;transition:background .2s}
@@ -1394,10 +1395,10 @@ function playCulture(){
       document.querySelectorAll(".cmb").forEach(x=>{x.disabled=true;const k=x.dataset.c;
         if(k===c.a||c.also.includes(k))x.classList.add("ok");else if(k===pick)x.classList.add("bad");});
       const fig=document.querySelector(".cmpic");if(fig)fig.outerHTML=cmPic(c,true);
-      const ans=`${FLAGS[c.a]} <b>${c.a}</b>${c.also.length?` (also ${c.also.map(x=>FLAGS[x]+" "+x).join(", ")})`:""}`;
+      const all=[c.a,...c.also], ans=all.map(x=>`${FLAGS[x]} <b>${x}</b>`).join(" and ");
       $("cmres").innerHTML=`<div class="result spin" style="margin-top:12px">
         <h3>${right?"Right!":"Not quite."} <span class="pts">+${right?2:0}</span></h3>
-        <div>${right?"":"The answer is "}${right?ans:ans+"."}</div>
+        <div>${right?ans:(all.length>1?"Both count: ":"The answer is ")+ans+"."}</div>
         ${c.note?`<p class="small" style="margin:6px 0 0">Also found: ${esc(c.note)}.</p>`:""}
         <p style="margin:8px 0 0">${esc(c.b)}</p>
         <p class="small" style="margin:6px 0 0"><a href="${c.u}" target="_blank" rel="noopener">Source: ${esc(c.s)}</a></p>
@@ -1411,7 +1412,7 @@ function playCulture(){
     $("stage").innerHTML=`<div class="card spin"><div class="step">Bonus challenge</div><div class="city xtitle">${e.icon} ${esc(e.name)}</div>
       <div class="result" style="margin-top:8px"><h3>${ok===5?"All five!":ok>=3?"Well done.":"Good try."} <span class="pts">+${got}</span></h3>
       <div>You placed ${ok} of 5 traditions in the right country. 2 points for each.</div>
-      <ul class="cmsum">${deck.map(c=>`<li>${FLAGS[c.a]} <b>${esc(c.n)}</b> · ${c.a}${c.also.length?" / "+c.also.join(", "):""}</li>`).join("")}</ul>
+      <ul class="cmsum">${deck.map(c=>`<li><span class="cmflags">${[c.a,...c.also].map(x=>FLAGS[x]).join("")}</span> <b>${esc(c.n)}</b> · ${[c.a,...c.also].join(" and ")}</li>`).join("")}</ul>
       <div style="margin-top:12px"><button class="btn" id="next">${nextLabel()}</button></div></div></div>`;
     $("next").onclick=next;
   };
