@@ -416,10 +416,6 @@ body.oncover header{display:none}
 @media (max-width:420px){#intro .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sub{display:block;margin-top:6px;font-size:13.5px;color:var(--muted);font-style:italic}
 .people li.claim{background:color-mix(in srgb,#7b5cc4 14%,transparent);column-span:all}
-#plist .d{display:none}#plist li.dopen .d,#plist.dshow .d{display:block}
-.dtog{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:6px;vertical-align:middle;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font:700 15px/1 Inter,sans-serif;cursor:pointer;padding:0}
-.dtog span{display:inline-block;transition:transform .15s}.dtog[aria-expanded=true] span,#plist.dshow .dtog span{transform:rotate(90deg)}.dtog:hover{border-color:var(--terra);color:var(--terra-d)}
-.pstep .dall{font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;margin-left:8px}
 .tag.cl{background:#6b4fa0;color:#fff}
 .claimbox{margin-top:8px;border:2px solid #6b4fa0;border-radius:12px;padding:12px 14px;background:var(--card);font-size:13.5px}
 .claimbox b{display:block;color:#6b4fa0;font-size:14.5px;margin-bottom:6px}
@@ -512,8 +508,6 @@ const COUNTRIES=[...new Set(CITIES.map(c=>c.country))].sort((a,b)=>ORDER.indexOf
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const escL=s=>esc(s).replace(/[\u0590-\u05FF\uFB1D-\uFB4F]+(?:[\s\-–'.,()]+[\u0590-\u05FF\uFB1D-\uFB4F]+)*/g,m=>`<span lang="he" dir="rtl">${m}</span>`).replace(/[\u0600-\u06FF\u0750-\u077F]+(?:[\s\-–'.,()]+[\u0600-\u06FF\u0750-\u077F]+)*/g,m=>`<span lang="ar" dir="rtl">${m}</span>`);
-document.addEventListener("click",e=>{const t=e.target.closest(".dtog");if(t){const o=t.closest("li").classList.toggle("dopen");t.setAttribute("aria-expanded",o);return}
-  const a=e.target.closest(".dall");if(a){const l=document.getElementById("plist");if(!l)return;const o=l.classList.toggle("dshow");a.setAttribute("aria-expanded",o);a.textContent=o?"Hide descriptions":"Show all descriptions";l.querySelectorAll(".dtog").forEach(b=>b.setAttribute("aria-expanded",o||b.closest("li").classList.contains("dopen")))}});
 const linkLang=(lang,t)=>{const m=t.match(/^([a-z]{2,3}):/);return m?m[1]:lang};
 const href=(lang,t)=>{const m=t.match(/^([a-z]{2,3}):(.+)$/);if(m){lang=m[1];t=m[2]}return (WIKI[lang]||"https://"+lang+".wikipedia.org/wiki/")+encodeURIComponent(t.replace(/ /g,"_"))};
 const nj=c=>c.people.filter(p=>p.j===1).length;
@@ -1478,8 +1472,8 @@ function draw(country){
     ${cityArt(cur)}
   </div>
   <div class="card spin">
-    <div class="step pstep">Notable people (${N}) <button class="linkbtn dall" aria-expanded="false" aria-controls="plist">Show all descriptions</button></div>
-    <ul class="people" id="plist">${cur.people.map((p,i)=>`<li id="p${i}"><span class="nm">${escL(p.n)}</span>${p.d?`<button class="dtog" aria-expanded="false" aria-controls="pd${i}" aria-label="About ${esc(p.n)}"><span aria-hidden="true">›</span></button><span class="d" id="pd${i}">${escL(p.d)}</span>`:""}</li>`).join("")}</ul>
+    <div class="step">Notable people (${N})</div>
+    <ul class="people" id="plist">${cur.people.map((p,i)=>`<li id="p${i}"><span class="nm">${escL(p.n)}</span><span class="d">${escL(p.d)}</span></li>`).join("")}</ul>
   </div>
   <div class="card spin">
     <div class="step">Your guess</div>
