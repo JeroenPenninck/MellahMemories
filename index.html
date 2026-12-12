@@ -84,7 +84,7 @@ h1 span{color:var(--terra)}
 .stepper input{width:64px;height:48px;border:0;background:transparent;color:var(--ink);text-align:center;font:800 24px Fraunces,serif}
 .result{margin-top:16px;padding:16px;border-radius:14px;background:var(--blue-l)}
 .result .step{color:var(--terra-d)}@media (prefers-color-scheme:dark){.result .step{color:#f0a080}}
-.result h3{margin:0 0 4px;font-family:Fraunces,serif;font-size:24px}
+.result h2{margin:0 0 4px;font-family:Fraunces,serif;font-size:24px}
 .pts{font-family:Fraunces,serif;font-weight:800;color:var(--terra)}
 .hidden{display:none}
 .empty{text-align:center;padding:48px 20px}
@@ -496,9 +496,11 @@ body.oncover header{display:none}
 
   </main>
 
+  <footer>
   <p class="foot">
     <button class="linkbtn" id="showCover">Cover page</button> · <button class="linkbtn" id="showIntro">Watch the introduction again</button> · <button class="linkbtn" id="startOver">Start game over</button>
   </p>
+  </footer>
 </div>
 
 <script>
@@ -1143,7 +1145,7 @@ function playMap(){
     state.hist.unshift({k:"map",pts,mapc:c,detail:`${c.name}, ${d.toLocaleString("en-US")} km off`}); renderHist();
     const verdict=pts===10?"Spot on!":pts===6?"Close.":pts===3?"Right region.":"Quite far off.";
     $("mres").innerHTML=`<div class="result spin">
-      <h3>${verdict} <span class="pts">+${pts}</span></h3>
+      <h2>${verdict} <span class="pts">+${pts}</span></h2>
       <div>This is <b>${esc(c.name)}</b> ${FLAGS[c.country]} ${esc(c.country)}. Your pin (blue) was <b>${d.toLocaleString("en-US")} km</b> away.</div>
       <p class="small" style="margin:6px 0 0">Within 50 km: 10 points · within 150 km: 6 · within 400 km: 3.</p>
       <div class="now" style="margin-top:10px"><b>Jews living there today:</b> ${esc(c.now)}</div>
@@ -1190,7 +1192,7 @@ function playThen(){
     const other=q==="share"?`At its peak the community counted ${T.est?"an estimated ":""}${NUM(T.peak)} people (${esc(T.py)}).`
       :(T.share!=null?`${sy}, ${T.sabout?"about ":""}${pct(T.share)} of the town was Jewish.`:"");
     $("tnres").innerHTML=`<div class="card result spin">
-      <h3>${verdict} <span class="pts">+${pts}</span></h3>
+      <h2>${verdict} <span class="pts">+${pts}</span></h2>
       <div>You guessed <b>${fmt(g)}</b>. ${ans}</div>
       ${other?`<p style="margin:6px 0 0">${other}</p>`:""}
       <p class="small" style="margin:6px 0 0">${q==="share"?"Within 2 percentage points: 10 points · within 5: 6 · within 10: 3.":"Within 10%: 10 points · within 25%: 6 · within 50%: 3."}${T.est?" This figure is a historian's estimate.":""}</p>
@@ -1251,7 +1253,7 @@ function playTimeline(){
     state.hist.unshift({k:"timeline",pts,detail:`${ok} of 5 in the right place`});renderHist();
     const verdict=ok===5?"Perfect order!":ok>=3?"Close.":ok>=1?"Some in place.":"Not this time.";
     $("tlres").innerHTML=`<div class="card result spin">
-      <h3>${verdict} <span class="pts">+${pts}</span></h3>
+      <h2>${verdict} <span class="pts">+${pts}</span></h2>
       <div>${ok} of 5 cards were in the right place. 2 points for each.</div>
       <p class="step" style="margin:12px 0 6px">The right order</p>
       <ol class="tlans">${right.map(c=>`<li><b>${esc(c.d)}</b> · ${esc(c.t)} ${FLAGS[c.c]||""}<div class="small">${esc(c.e)} <a href="${c.u}" target="_blank" rel="noopener">Source: ${esc(c.s)}</a></div></li>`).join("")}</ol>
@@ -1404,7 +1406,7 @@ function playCulture(){
       <div class="step">Bonus challenge · card ${i+1} of 5</div>
       <div class="city xtitle">${e.icon} ${esc(e.name)}</div>
       ${cmPic(c,false)}
-      <h3 class="cmname">${esc(c.n)}</h3>
+      <h2 class="cmname">${esc(c.n)}</h2>
       <p style="margin:4px 0 12px">${esc(c.q)}</p>
       <p class="small" style="margin:0 0 8px">Which country is this mostly linked to?</p>
       <div class="cmbtns">${C4.map(k=>`<button class="cmb" data-c="${k}"><span class="flag">${FLAGS[k]}</span> ${k}</button>`).join("")}</div>
@@ -1417,7 +1419,7 @@ function playCulture(){
       const fig=document.querySelector(".cmpic");if(fig)fig.outerHTML=cmPic(c,true);
       const all=[c.a,...c.also], ans=all.map(x=>`${FLAGS[x]} <b>${x}</b>`).join(" and ");
       $("cmres").innerHTML=`<div class="result spin" style="margin-top:12px">
-        <h3>${right?"Right!":"Not quite."} <span class="pts">+${right?2:0}</span></h3>
+        <h2>${right?"Right!":"Not quite."} <span class="pts">+${right?2:0}</span></h2>
         <div>${right?ans:(all.length>1?"Both count: ":"The answer is ")+ans+"."}</div>
         ${c.note?`<p class="small" style="margin:6px 0 0">Also found: ${esc(c.note)}.</p>`:""}
         <p style="margin:8px 0 0">${esc(c.b)}</p>
@@ -1430,7 +1432,7 @@ function playCulture(){
     state.max+=10;state.score+=got;updateScore();
     state.hist.unshift({k:"culture",pts:got,detail:`${ok} of 5 right`});renderHist();
     $("stage").innerHTML=`<div class="card spin"><div class="step">Bonus challenge</div><div class="city xtitle">${e.icon} ${esc(e.name)}</div>
-      <div class="result" style="margin-top:8px"><h3>${ok===5?"All five!":ok>=3?"Well done.":"Good try."} <span class="pts">+${got}</span></h3>
+      <div class="result" style="margin-top:8px"><h2>${ok===5?"All five!":ok>=3?"Well done.":"Good try."} <span class="pts">+${got}</span></h2>
       <div>You placed ${ok} of 5 traditions in the right country. 2 points for each.</div>
       <ul class="cmsum">${deck.map(c=>`<li><span class="cmflags">${[c.a,...c.also].map(x=>FLAGS[x]).join("")}</span> <b>${esc(c.n)}</b> · ${[c.a,...c.also].join(" and ")}</li>`).join("")}</ul>
       <div style="margin-top:12px"><button class="btn" id="next">${nextLabel()}</button></div></div></div>`;
@@ -1524,7 +1526,7 @@ function reveal(){
   });
   const verdict=!diff?"Spot on!":diff===1?"So close.":diff===2?"Not bad.":"Way off this time.";
   $("res").innerHTML=`<div class="result spin">
-    <h3>${verdict} <span class="pts">+${pts}</span></h3>
+    <h2>${verdict} <span class="pts">+${pts}</span></h2>
     <div>You guessed <b>${guess}</b>. Wikipedia lists <b>${jews.length}</b> Jewish ${jews.length===1?"person":"people"} out of ${N} (${N?Math.round(jews.length/N*100):0}%)${desc.length?`, plus ${desc.length} of Jewish descent (not counted)`:""}.${claims.length?` One more, ${esc(claims[0].n)}, is the subject of an unproven claim, explained in the purple box in the list. Both ${lo} and ${hi} count as correct here.`:""}</div>
     ${jews.length?`<div class="meta" style="margin-top:6px">${jews.map(p=>esc(p.n)).join(", ")}</div>`:""}
     <div style="margin-top:12px"><button class="btn" id="next">${nextLabel()}</button></div>
