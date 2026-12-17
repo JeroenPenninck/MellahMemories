@@ -337,6 +337,21 @@ body.oncover header{display:none}
 .alabel.show{opacity:1}
 .dot{fill:var(--gold);stroke:var(--ink);stroke-width:.6;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .5s,fill 1.2s ease,stroke 1.2s ease,stroke-width 1.2s ease}
 .dot.show{transform:scale(1)}
+.candle{opacity:0;transition:opacity 1.1s ease}.candle.show{opacity:1}
+.candle .fl-o{fill:#f0a52a;stroke:#5a3410;stroke-width:.7;stroke-linejoin:round}.candle .fl-i{fill:#fff4c9}
+.candle path{transform-box:fill-box;transform-origin:50% 100%}
+.candle.show path{animation:flick 2.6s ease-in-out infinite alternate}
+.candle.now .fl-o{stroke-width:1.2;filter:drop-shadow(0 0 4px #ffcf66)}
+@keyframes flick{0%{transform:scale(1,1)}40%{transform:scale(.94,1.06)}70%{transform:scale(1.04,.95)}100%{transform:scale(.97,1.03)}}
+.clist{list-style:none;padding:0;margin:0 0 10px;columns:2;column-gap:18px;font-size:13px;min-height:11.5em}
+.clist li{padding:1.5px 0;opacity:0;transition:opacity .9s ease;break-inside:avoid}.clist li.show{opacity:1}
+.clist b{display:inline-block;min-width:2.7em;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.clist{font-size:12px;column-gap:10px}}
+.ssub{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--muted);margin-top:-4px!important}
+.land.w-it{fill:#8a8f5c}.land.w-vi{fill:#6b7f9c}.land.w-de{fill:#3a3a3e}
+.land.w-it,.land.w-vi,.land.w-de{transition:fill 1.8s ease}
+.pill .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid var(--muted)}
+.sw.w-it{background:#8a8f5c}.sw.w-vi{background:#6b7f9c}.sw.w-de{background:#3a3a3e}
 .dot.dot-map{fill:#2f7fd0;stroke:#fff;stroke-width:.8}
 .dot.dot-then{fill:#2e9e6a;stroke:#fff;stroke-width:.8}
 .dot.dot-now{fill:#fff;stroke:var(--ink);stroke-width:1.6}
@@ -403,6 +418,7 @@ body.oncover header{display:none}
  .story .arrow{stroke-dashoffset:0;transition:opacity 1.2s ease!important}
  .story .dot{transform:none;opacity:0;transition:opacity .8s ease}
  .story .dot.show{opacity:1}
+ .story .candle.show path{animation:none!important}
 }
 .lc{display:flex;gap:22px;align-items:center;margin-bottom:12px}
 .lc-l{flex:3 1 0;min-width:0}
@@ -446,7 +462,7 @@ body.oncover header{display:none}
     <p class="kicker"><span class="hamsa" aria-hidden="true">🪬</span> A history game <span class="hamsa" aria-hidden="true">🪬</span></p>
     <h1 class="ctitle">Mellah <span>Memories</span></h1>
     <p class="lead">A game to celebrate North African and Sephardi Jewry <svg class="mdavid" viewBox="0 0 24 24" aria-label="Star of David" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5L20.5 17H3.5z"/><path d="M12 21.5L3.5 7H20.5z"/></g></svg></p>
-    <p class="cintro">For more than two thousand years, Jews lived in the cities of Morocco, Algeria, Tunisia and Libya, alongside their Muslim, Amazigh and Christian neighbours. Sephardi families who fled Spain and Portugal after 1492 joined communities that were already there. Together they shaped the music, food, language and trade of the region. This game invites you to meet the people of those cities.</p>
+    <p class="cintro">For more than two thousand years, Jews lived in the cities of Morocco, Algeria, Tunisia and Libya. For most of that time their neighbours were Arab and Amazigh Muslims. Sephardi families who fled Spain and Portugal after 1492 joined communities that were already there. Together they shaped the music, food, language and trade of the region. This game invites you to meet the people of those cities.</p>
     <div class="gallery">
       <figure class="ph ph1"><img src="images/1.jpg" alt="A Jewish wedding in Morocco (Morocco)" loading="eager"><figcaption><b>Morocco</b> A Jewish wedding in Morocco</figcaption></figure>
       <figure class="ph ph2"><img src="images/2.jpg" alt="The Jewish quarter of Constantine (Algeria)" loading="eager"><figcaption><b>Algeria</b> The Jewish quarter of Constantine</figcaption></figure>
@@ -1606,11 +1622,12 @@ function makeStory(root,id,slides,hooks){
     root.classList.toggle("sfull",!!s.full);
     q(".stext h2").textContent=s.t;
     q(".sbody").innerHTML=typeof s.h==="function"?s.h():s.h;
-    qa(".land").forEach(p=>{p.classList.remove("on","soft","draw","red")});
+    qa(".land").forEach(p=>{p.classList.remove("on","soft","draw","red","w-it","w-vi","w-de")});
     const gap=s.slow?2600:900, cls=s.red?"red":"on";
     if(s.draw)qa(".land").forEach(p=>p.classList.add("draw"));
     (s.soft||[]).forEach(c=>q(`.land[data-c="${c}"]`).classList.add("soft"));
     (s.on||[]).forEach((c,k)=>later(()=>q(`.land[data-c="${c}"]`).classList.add(cls),s.stagger?600+k*gap:200));
+    (s.phases||[]).forEach(([ms,cs,k])=>later(()=>cs.forEach(c=>{const l=q(`.land[data-c="${c}"]`);l.classList.remove("soft","w-it","w-vi","w-de");l.classList.add(k)}),ms));
     qa(".arrow,.alabel").forEach(a=>a.classList.toggle("show",(s.arrows||[]).includes(a.dataset.a)));
     const g=q(".dots"), morph=s.morph&&from===idx-1; if(!morph)g.innerHTML=""; // only morph when coming forward from the slide before
     else later(()=>g.querySelectorAll(".dot").forEach(c=>c.classList.remove("dot-city","dot-map","dot-then")),500); // the dots you played turn yellow
@@ -1622,12 +1639,21 @@ function makeStory(root,id,slides,hooks){
       const el=g.lastElementChild; later(()=>el.classList.add("show"),t0+k*Math.min(220,2600/dots.length));});
     const P=q(".pills"); P.innerHTML=""; P.classList.toggle("slow",!!s.slow);
     (s.pills||[]).forEach((p,k)=>{
-      P.insertAdjacentHTML("beforeend",`<div class="pill${p.wide?" wide":""}">${p.c}<b></b></div>`);
+      P.insertAdjacentHTML("beforeend",`<div class="pill${p.wide?" wide":""}">${p.sw?`<i class="sw ${p.sw}"></i>`:""}${p.c}<b></b></div>`);
       const el=P.lastElementChild, b=el.querySelector("b");
       if(p.to===undefined)b.textContent=p.txt; else b.textContent=NUM(p.from||0);
-      later(()=>{el.classList.add("show"); if(p.to!==undefined)count(b,p.from||0,p.to,p.txt)},s.stagger?600+k*gap:250+k*160);
+      later(()=>{el.classList.add("show"); if(p.to!==undefined)count(b,p.from||0,p.to,p.txt)},p.at??(s.stagger?600+k*gap:250+k*160));
     });
     q(".mark").style.left=s.tl+"%";
+    if(s.candles){ // memorial flames light one by one, in date order; the list under the map keeps pace
+      const L=q(".clist"), seen={}, STEP=1500, yx=y=>y<=1492?39+(y-200)/1292*21:y<=1948?60+(y-1492)/456*21:81+(y-1948)/78*16;
+      s.candles.forEach(([lo,la,yr,pl,term],k)=>{const key=lo+","+la, n=seen[key]=(seen[key]||0)+1, [x,y]=PROJ(lo,la);
+        g.insertAdjacentHTML("beforeend",`<g class="candle" transform="translate(${+x+(n-1)*7.5} ${y})"><path class="fl-o" d="M0 -11C4.2 -5.5 4.6 -1.2 0 1.2C-4.6 -1.2 -4.2 -5.5 0 -11Z"/><path class="fl-i" d="M0 -6.2C1.9 -3.6 2 -1.4 0 -.2C-2 -1.4 -1.9 -3.6 0 -6.2Z"/></g>`);
+        const el=g.lastElementChild;
+        L.insertAdjacentHTML("beforeend",`<li><b>${yr}</b> ${pl} · ${term}</li>`); const li=L.lastElementChild;
+        later(()=>{g.querySelectorAll(".candle.now").forEach(c=>c.classList.remove("now"));el.classList.add("show","now");li.classList.add("show");q(".mark").style.left=yx(yr).toFixed(1)+"%"},700+k*STEP);});
+      later(()=>g.querySelectorAll(".candle.now").forEach(c=>c.classList.remove("now")),700+s.candles.length*STEP);
+    }
     q('[data-act="prev"]').style.visibility=idx?"visible":"hidden";
     {const nb=q('[data-act="next"]'),last=idx===slides.length-1;nb.style.display=last&&!hooks.end?"none":"";nb.textContent=last&&hooks.end?(hooks.endLabel||"End →"):"Next →";}
     {const ab=q('[data-act="again"]');if(ab){const first=idx===0;ab.style.display=first?"":"none";}}
@@ -1657,21 +1683,30 @@ const PEAK={Morocco:265000,Algeria:140000,Tunisia:105000,Libya:38000,Egypt:80000
 
 const INTRO=[
  {t:"More than two thousand years",tl:3,draw:true,dur:9000,
-  h:`<p>Jews lived across North Africa long before Islam or the Arabic language arrived. In almost every town they were neighbours, craftsmen, traders, musicians and scholars.</p><p>Here is their story in seven short steps.</p>`},
+  h:`<p>Jews lived across North Africa long before Islam or the Arabic language arrived. Their ancestors came from the Land of Israel in antiquity, and North Africa became home too. In almost every town they were neighbours, craftsmen, traders, musicians, rabbis and scholars.</p><p>Here is their story in ten short steps.</p>`},
  {t:"When they arrived",tl:30,stagger:true,slow:true,red:true,dur:16000,on:["Egypt","Libya","Tunisia","Algeria","Morocco"],
   pills:[{c:"Egypt",txt:"6th century BCE"},{c:"Libya",txt:"3rd century BCE"},{c:"Tunisia",txt:"2nd century CE"},{c:"Algeria",txt:"Roman times"},{c:"Morocco",txt:"2nd–3rd century CE"}],
   h:`<p>The oldest firm records are in the east, and the story moves west. These are the earliest dates historians can prove.</p><p class="small">Local traditions go back further. Djerba's community dates itself to 586 BCE, the Jews of Ifrane in Morocco claim 361 BCE, and Morocco has legends of arrivals in Phoenician times.</p>`},
  {t:"Many communities, not one",tl:60,dur:20000,soft:ALLC,arrows:["sp1","sp2","liv"],
-  h:rows([["Toshavim,","the “residents”, there since antiquity."],["Amazigh Jews","of the Atlas, the Sous and the desert’s edge, many speaking Tamazight."],["Megorashim,","the Sephardim: exiles from Spain and Portugal."],["Musta’arabim,","the old Arabic-speaking communities, a name used mainly in Egypt and the Levant."],["The Grana,","Jews from Livorno who settled in Tunis."],["Djerban Jews,","one of the oldest communities in the world."],["Libyan Jews","of Tripoli, Benghazi and the Nafusa mountains."]])},
+  h:rows([["Toshavim,","the “residents”, there since antiquity."],["Amazigh Jews","of the Atlas, the Sous and the desert’s edge, many speaking Tamazight."],["Megorashim,","the Sephardim: exiles from Spain and Portugal."],["Musta’arabim,","the old Arabic-speaking communities, a name used mainly in Egypt and the Levant."],["The Grana,","Jews from Livorno, mainly in Tunis, with families in Algiers and Tripoli too."],["Djerban Jews,","one of the oldest communities in the world."],["Libyan Jews","of Tripoli, Benghazi and the Nafusa mountains."]])},
  {t:"Sephardi or Mizrahi?",tl:65,dur:22000,soft:ALLC,
   h:rows([["Sephardi","comes from <i>Sepharad</i>, Hebrew for Spain. It began as the origin of the exiles of 1492, but above all it is a rite: a way of praying and of living by Jewish law, following Rabbi Yosef Karo’s <i>Shulchan Aruch</i> (1565). Most Jews of North Africa and the Middle East adopted it, whether their families came from Spain or not."],["Mizrahi","means “Eastern” in Hebrew. It is not a rite but a sociological term from Israel. Today it is often used for every Jew who is not Ashkenazi."]])+`<p>So one family can be both: Sephardi in the synagogue, Mizrahi in Israeli society. The two words overlap because they answer different questions.</p>`},
- {t:"A shared culture",tl:70,dur:13000,on:ALLC,
-  h:tiles([["🥞","Mimouna","Open houses the night Passover ends."],["🕯️","Hillulot","Pilgrimages to the tombs of saints."],["🎶","Music","Andalusian, chaabi and malouf, with stars like Cheikh El Afrit of Tunis."],["🍲","Food","Dafina, t’fina, bkaïla, couscous, chraime (spicy fish), pastilla, mufleta, sfenj, fazuelos and zabane (Mimouna nougat)."],["🥃","Spirits","Boukha (Tunisian fig brandy) and mahia, distilled by Jewish families."],["🗣️","Languages","Spoken: Judeo-Arabic dialects (Judeo-Moroccan, Judeo-Algerian, Judeo-Tunisian, Judeo-Tripolitanian, Judeo-Egyptian), Judeo-Berber (Tamazight), Haketia, and later French. Written: mostly in Hebrew letters. Prayer and study: Hebrew and Aramaic."]])+`<p>Much of it was shared with Muslim neighbours: the same melodies, the same dishes, often the same saints.</p>`},
+ {t:"Living together, separately",tl:70,dur:24000,on:ALLC,
+  h:`<p class="ssub">In harmony, but never without friction.</p>`+tiles([["🥞","Mimouna","Open houses the night Passover ends."],["🕯️","Hillulot","Pilgrimages to the tombs of saints."],["🎶","Music","Andalusian, chaabi and malouf, with stars like Cheikh El Afrit of Tunis."],["🍲","Food","Dafina, t’fina, bkaïla, couscous, chraime (spicy fish), pastilla, mufleta, sfenj, fazuelos and zabane (Mimouna nougat)."],["🥃","Spirits","Boukha (Tunisian fig brandy) and mahia, distilled by Jewish families."],["🗣️","Languages","Spoken: Judeo-Arabic dialects (Judeo-Moroccan, Judeo-Algerian, Judeo-Tunisian, Judeo-Tripolitanian, Judeo-Egyptian), Judeo-Berber (Tamazight), Haketia, and later French. Written: mostly in Hebrew letters. Prayer and study: Hebrew and Aramaic."]])+`<p>Jews often lived in their own quarter, the mellah or hara. As dhimmis they were protected, but ranked below Muslims. Yet the two met daily in markets, workshops and courts, and over centuries came to share a language, melodies, dishes and, in places, the saints they honoured.</p><p>After the last native Christians faded away, Jews were the only native non-Muslim community, beside Muslim minorities such as the Ibadis and the Haratin.</p>`},
  {t:"At the peak, around 1948",tl:81,dur:11000,on:ALLC,
   pills:ALLC.map(c=>({c,to:PEAK[c]})),
   h:`<p>More than 600,000 Jews lived between Morocco and Egypt. Morocco's was the largest Jewish community in the Arab world.</p><p class="small">Historians' estimates; sources differ a little.</p>`},
- {t:"A new chapter",tl:97,dur:16000,soft:ALLC,arrows:["il","fr","ca"],
-  h:`<p>Between 1948 and the late 1960s most families moved, mainly to Israel and France, and also to Canada. Some went out of love for the Land of Israel, some for work and schooling, and some because the end of colonial rule and the wars of the Middle East made the future uncertain.</p><p>The communities moved. Their story did not end. This game remembers them, one city at a time.</p>`}
+ {t:"Violence against Jews",tl:52,dur:34000,soft:ALLC,
+  candles:[[-5.0,34.03,1033,"Fez","massacre, 6,000 killed"],[-5.0,34.03,1465,"Fez","reported massacre"],[-0.63,35.7,1669,"Oran","expulsion"],[-5.37,35.57,1790,"Tetouan","sack"],[3.06,36.75,1805,"Algiers","massacre"],[3.06,36.75,1898,"Algiers","riots"],[-7.6,33.57,1907,"Casablanca","sack"],[-5.0,34.03,1912,"Fez","sack (the Tritl)"],[6.61,36.36,1934,"Constantine","pogrom"],[10.1,33.88,1941,"Gabès","riot"],[12.25,31.95,1942,"Giado","camp"],[13.19,32.89,1945,"Tripoli","pogrom"],[-1.91,34.68,1948,"Oujda and Jerada","riots"],[13.19,32.89,1948,"Tripoli","riot"],[10.18,36.8,1967,"Tunis","riot"],[13.19,32.89,1967,"Tripoli","pogrom"]],
+  h:()=>`<ol class="clist"></ol><p>These are the best-documented outbreaks of violence against Jews in a thousand years, each with the name historians give it. Different hands carried them out: a conquering army, a sultan's troops, janissaries, city crowds, European settlers, Fascist Italy. Between them lay long stretches of ordinary life.</p><p>In Egypt, Jews were interned in 1948, 1956 and 1967, mostly without charge. In June 1967 police arrested some 400 Jewish men simply because they were Jews.</p>`},
+ {t:"The Second World War",tl:79,dur:26000,soft:["Egypt"],
+  phases:[[600,["Libya"],"w-it"],[3400,["Morocco","Algeria","Tunisia"],"w-vi"],[6200,["Tunisia"],"w-de"]],
+  pills:[{c:"Libya",txt:"Fascist Italy, racial laws from 1938",wide:true,at:600,sw:"w-it"},{c:"Morocco, Algeria, Tunisia",txt:"Vichy France, 1940–1943",wide:true,at:3400,sw:"w-vi"},{c:"Tunisia",txt:"German occupation, Nov 1942–May 1943",wide:true,at:6200,sw:"w-de"}],
+  h:`<p>Italy ruled Libya and applied its racial laws there from 1938. In 1942 it interned about 2,600 Jews at Giado, where 562 died.</p><p>Vichy France brought its anti-Jewish laws to Morocco, Algeria and Tunisia in 1940 and took French citizenship from about 110,000 Algerian Jews.</p><p>Germany occupied Tunisia for six months and sent about 5,000 Jewish men to forced labour. Some people helped: in Tunisia, Khaled Abdul-Wahab sheltered Jewish families on his farm.</p>`},
+ {t:"Why they left",tl:89,dur:28000,soft:ALLC,
+  h:`<p>Between 1948 and the late 1960s almost all of them left. Many were pushed. Rioters killed Jews in Tripoli in 1945, 1948 and 1967, and in Oujda and Jerada in 1948. In Libya and Egypt new laws took away rights and property. Algeria's Jews, French citizens, left for France when the war ended in 1962.</p><p>After 1948 Jews across the region were treated as agents of a state most of them had never seen. They were never of one mind: some were Zionists, some communists, some fought for their country's independence or served in its first governments.</p><p>The idea that all Jews act as one is a myth. Blaming a whole community for what a few people, or a foreign state, did is always wrong.</p>`},
+ {t:"A new chapter",tl:97,dur:26000,soft:ALLC,arrows:["il","fr","ca"],
+  h:`<p>Most went to Israel or France, and some to Canada. Why Israel? It was the one country where they would never be singled out for being Jews, and from 1950 every Jew had the right to come. For most it was the only door: they held no other citizenship.</p><p>Nobody leaves home lightly. They left a whole life behind for a land most had never seen, though they had turned toward it in prayer for two thousand years.</p><p>Their story did not end. This game remembers them, one city at a time.</p>`}
 ];
 
 const GAME_URL="https://jeroenpenninck.github.io/MellahMemories/";
@@ -1699,7 +1734,7 @@ const OUTRO=[
   h:`<p>Today fewer than 5,000 remain, most of them in Casablanca and on Djerba. In most of the towns you played, no Jewish family lives there any more.</p>`},
  {t:"Where the families went",tl:97,dur:13000,soft:ALLC,arrows:["il","fr","ca"],
   pills:[{c:"Israel",txt:"around a million people with North African roots",wide:true},{c:"France",txt:"most French Jews today have North African roots",wide:true},{c:"Canada",txt:"tens of thousands, mainly in Montreal",wide:true}],
-  h:`<p>They took their languages, recipes, melodies and family names with them, and planted them again.</p><p class="small">In Israel many are simply known as <i>Marokaim</i>, “Moroccans”, even when their families came from Algeria, Tunisia or Libya.</p>`},
+  h:`<p>They took their languages, recipes, melodies and family names with them, and planted them again.</p><p>Those who left Egypt had to sign that they would never return. Libya and Algeria remain closed to them. Tunisia has no ties with Israel, but pilgrims still come to Djerba each spring. Morocco welcomes them back: before 2020, some 50,000 to 70,000 Israelis visited each year.</p><p class="small">In Israel many are simply known as <i>Marokaim</i>, “Moroccans”, even when their families came from Algeria, Tunisia or Libya.</p>`},
  {t:"Remembered at home",tl:97,dur:15000,soft:ALLC,twinkle:true,
   dots:[[-7.6,33.6],[-5.0,34.03],[-9.77,31.51],[-5.58,34.8],[10.9,33.8],[10.18,36.8]],
   h:rows([["Morocco’s constitution","names the Hebraic heritage as part of the nation’s identity, and many synagogues and cemeteries have been restored."],["Casablanca","has the Museum of Moroccan Judaism; Essaouira has Bayt Dakira, the House of Memory."],["On Djerba","the El Ghriba pilgrimage still gathers people every spring."],["In many towns","Muslim families have looked after the Jewish cemetery or a saint’s tomb for generations."],["Sultan Mohammed V","is remembered for standing by Morocco’s Jews in the Second World War, though under French rule he had to sign Vichy’s anti-Jewish decrees."]])},
