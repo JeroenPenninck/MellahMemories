@@ -1661,7 +1661,7 @@ function makeStory(root,id,slides,hooks){
       const el=P.lastElementChild, b=el.querySelector("b");
       if(p.to===undefined)b.textContent=p.txt; else b.textContent=NUM(p.from||0);
       const at=p.at??(s.stagger?600+k*gap:250+k*160);
-      later(()=>{el.classList.add("show"); if(p.to!==undefined)count(b,p.from||0,p.to,p.txt)},at);
+      later(()=>{el.classList.add("show"); if(p.tl!==undefined)q(".mark").style.left=p.tl+"%"; if(p.to!==undefined)count(b,p.from||0,p.to,p.txt)},at);
       if(s.tomap)later(()=>{el.classList.add("onmap");place()},at+(REDUCED?0:900)); // each label glides to its country before the next one appears
     });
     q(".mark").style.left=s.tl+"%";
@@ -1704,8 +1704,8 @@ const PEAK={Morocco:265000,Algeria:140000,Tunisia:105000,Libya:38000,Egypt:80000
 const INTRO=[
  {t:"More than two thousand years",tl:3,draw:true,dur:9000,
   h:`<p>Jews lived across North Africa long before Islam or the Arabic language arrived. Their ancestors came from the Land of Israel in antiquity, and North Africa became home too. In almost every town they were neighbours, craftsmen, traders, musicians, rabbis and scholars.</p><p>Here is their story in ten short steps.</p>`},
- {t:"When they arrived",tl:30,stagger:true,slow:true,tomap:true,red:true,dur:16000,on:["Egypt","Libya","Tunisia","Algeria","Morocco"],
-  pills:[{c:"Egypt",txt:"6th century BCE"},{c:"Libya",txt:"3rd century BCE"},{c:"Tunisia",txt:"2nd century CE"},{c:"Algeria",txt:"Roman times,\n3rd century CE"},{c:"Morocco",txt:"2nd–3rd century CE"}],
+ {t:"When they arrived",tl:3,stagger:true,slow:true,tomap:true,red:true,dur:16000,on:["Egypt","Libya","Tunisia","Algeria","Morocco"],
+  pills:[{c:"Egypt",txt:"6th century BCE",tl:3},{c:"Libya",txt:"3rd century BCE",tl:21},{c:"Tunisia",txt:"2nd century CE",tl:39},{c:"Algeria",txt:"Roman times,\n3rd century CE",tl:41},{c:"Morocco",txt:"2nd–3rd century CE",tl:41}],
   h:`<p>The oldest firm records are in the east, and the story moves west. These are the earliest dates historians can prove.</p><p class="small">Local traditions go back further. Djerba's community dates itself to 586 BCE, the Jews of Ifrane in Morocco claim 361 BCE, and Morocco has legends of arrivals in Phoenician times.</p>`},
  {t:"Many communities, not one",tl:60,dur:20000,soft:ALLC,arrows:["sp1","sp2","liv"],
   h:rows([["Toshavim,","the “residents”, there since antiquity."],["Amazigh Jews","of the Atlas, the Sous and the desert’s edge, many speaking Tamazight."],["Megorashim,","the Sephardim: exiles from Spain and Portugal."],["Musta’arabim,","the old Arabic-speaking communities, a name used mainly in Egypt and the Levant."],["The Grana,","Jews from Livorno, mainly in Tunis, with families in Algiers and Tripoli too."],["Djerban Jews,","one of the oldest communities in the world."],["Libyan Jews","of Tripoli, Benghazi and the Nafusa mountains."]])},
