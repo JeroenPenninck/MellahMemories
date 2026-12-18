@@ -365,6 +365,13 @@ body.oncover header{display:none}
 .pills.slow .pill{transform:translateY(22px);transition:opacity 2.2s ease,transform 2.2s ease}
 .pills.slow .pill.show{transform:none;border-color:#e3191b}
 .pill b{display:block;font:800 16px Fraunces,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.pills.tomap{position:relative;z-index:2;align-items:flex-start}
+.pills.tomap .pill{flex:0 0 auto;padding:3px 8px;transform:none;transition:opacity .7s ease,transform 1.7s cubic-bezier(.45,.05,.3,1)}
+.pills.tomap .pill b{font-size:14px;white-space:pre;line-height:1.2}
+.pills.tomap .pill i{display:block;font-style:normal;max-height:16px;overflow:hidden;transition:max-height 1.2s ease .4s,opacity 1s ease .4s}
+.pills.tomap .pill.onmap{text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+.pills.tomap .pill.onmap i{max-height:0;opacity:0}
+@media (max-width:560px){.pills.tomap .pill{padding:2px 6px}.pills.tomap .pill b{font-size:11.5px}}
 .pill.wide{flex-basis:150px}
 .pill.wide b{font-size:14px;font-family:Inter,sans-serif;font-weight:600}
 .tl{position:relative;height:36px;margin:8px 22px 12px}
@@ -412,7 +419,8 @@ body.oncover header{display:none}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes fadeonly{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){
- .story .pill,.story .pill.show,.story .pills.slow .pill{transform:none!important}
+ .story .pill:not(.onmap),.story .pills.slow .pill:not(.onmap){transform:none!important}
+ .story .pills.tomap .pill,.story .pills.tomap .pill i{transition:opacity .5s ease!important}
  .story .rows li,.story .tile{animation-name:fadeonly!important}
  .story .dot.tw{animation:none!important}
  .story .arrow{stroke-dashoffset:0;transition:opacity 1.2s ease!important}
@@ -1567,6 +1575,7 @@ const MAPW=493, MAPH=262;
 const PROJ=(lon,lat)=>[((lon+18)*8.8).toFixed(1),((42-lat)*10).toFixed(1)];
 const MAP={"Morocco": "M42.5 143.3L44.9 140.5L57.2 134.0L68.6 126.0L73.9 116.0L72.2 105.0L77.4 97.0L83.6 87.5L91.5 84.0L98.6 80.0L104.3 68.0L106.5 62.0L111.8 61.0L119.7 68.5L124.1 67.5L132.4 67.0L139.0 69.0L143.0 72.5L143.4 83.0L147.8 95.0L147.8 99.0L132.0 103.0L126.3 111.0L110.0 121.0L101.2 124.0L91.5 126.0L82.1 133.0L82.1 143.3Z", "Algeria": "M139.0 69.0L153.1 63.0L159.3 60.0L169.8 55.0L185.2 52.0L192.7 51.0L203.3 52.5L209.4 52.0L216.5 49.0L226.6 51.0L234.1 50.5L231.4 56.0L230.6 64.0L231.9 68.0L224.4 79.0L224.8 85.0L229.7 89.0L238.0 99.0L242.4 117.7L245.5 137.0L245.5 155.0L241.1 159.0L246.8 175.0L260.1 177.0L263.8 185.0L224.4 211.5L209.4 225.5L195.8 228.5L187.4 230.0L186.6 222.0L174.2 217.0L168.5 209.0L115.9 170.0L82.1 147.0L82.1 133.0L91.5 126.0L101.2 124.0L110.0 121.0L126.3 111.0L132.0 103.0L147.8 99.0L147.8 95.0L143.4 83.0L143.0 72.5L139.0 69.0Z", "Tunisia": "M234.1 50.5L239.4 48.0L245.1 47.0L249.0 51.0L255.6 49.5L253.0 55.5L250.8 57.0L252.1 62.0L255.6 65.0L253.0 72.5L247.3 81.0L252.6 84.0L256.1 85.0L260.0 88.3L259.6 94.0L249.0 102.0L247.3 111.0L242.4 117.7L238.0 99.0L229.7 89.0L224.8 85.0L224.4 79.0L231.9 68.0L230.6 64.0L231.4 56.0Z", "Libya": "M260.0 88.3L264.9 91.0L274.6 91.0L283.8 93.5L291.3 96.0L293.9 104.0L304.5 108.0L316.8 112.5L327.4 117.3L334.4 111.0L334.8 99.0L342.3 92.5L357.7 92.3L369.2 99.2L379.7 103.5L378.4 105.0L375.8 119.0L378.4 128.0L378.4 220.0L369.6 220.0L369.6 225.0L299.1 185.5L290.4 190.0L283.4 194.0L263.8 185.0L260.1 177.0L246.8 175.0L241.1 159.0L245.5 155.0L245.5 137.0L242.4 117.7L247.3 111.0L249.0 102.0L259.6 94.0Z", "Egypt": "M379.7 103.5L398.2 106.5L413.2 111.5L421.5 108.0L425.9 105.0L432.1 104.0L438.2 105.0L442.6 107.0L449.7 109.0L455.8 108.5L459.5 106.8L465.5 125.0L459.8 142.5L450.6 131.0L444.8 120.5L445.7 125.0L453.6 140.5L455.8 147.5L460.1 159.0L465.5 169.3L470.8 180.5L471.7 189.0L482.7 200.0L378.4 200.0L378.4 128.0L375.8 119.0L378.4 105.0Z"};
 const WS="M42.5 143.3L82.1 143.3L82.1 160.0L52.8 160.0L52.8 185.5L44.0 191.0L43.1 206.7L8.4 206.7L8.4 212.0L9.7 200.0L18.5 183.0L27.3 171.0L30.8 159.0L40.5 149.0Z";
+const TOMAP={Morocco:[-6.6,33.4,1],Algeria:[2.6,27.7],Tunisia:[14.6,38.1,1],Libya:[17.6,28.7,1],Egypt:[29.6,26.1]}; // where a date label lands, clear of the country names: top centre, or bottom centre when the third value is 1
 const LABELS={Morocco:[-6.6,31.9],Algeria:[2.6,28.2],Tunisia:[14.6,36.3],Libya:[17.6,27.2],Egypt:[29.6,26.6]};
 const ARROWS={
   sp1:{d:[[-4.5,40.6],[-7.6,37.6],[-5.3,34.7]],label:["from Spain, 1391 and 1492",-3.2,41.2,"middle"]},
@@ -1614,6 +1623,15 @@ function makeStory(root,id,slides,hooks){
       el.textContent=NUM(from+(to-from)*e);
       if(k<1){if(el.isConnected)requestAnimationFrame(step)}else if(txt)el.textContent=txt;})(t0);
   }
+  function place(){ // move the date labels of a "tomap" slide from the row onto their countries
+    const P=q(".pills"), M=q("svg.map"); if(!P||!M)return;
+    const pr=P.getBoundingClientRect(), mr=M.getBoundingClientRect(), k=mr.width/MAPW;
+    qa(".pill.onmap").forEach(el=>{const a=TOMAP[el.dataset.c]; if(!a)return;
+      const [x,y]=PROJ(a[0],a[1]), w=el.offsetWidth, h=el.querySelector("b").offsetHeight+(el.offsetHeight-el.clientHeight)+2*parseFloat(getComputedStyle(el).paddingTop);
+      const left=Math.max(mr.left+2,Math.min(mr.right-w-2,mr.left+x*k-w/2)), top=Math.max(mr.top+1,mr.top+y*k-(a[2]?h:0));
+      el.style.transform=`translate(${(left-pr.left-el.offsetLeft).toFixed(1)}px,${(top-pr.top-el.offsetTop).toFixed(1)}px)`;});
+  }
+  addEventListener("resize",place);
   function go(i){
     pend.forEach(clearTimeout); pend=[];
     const from=idx; idx=Math.max(0,Math.min(slides.length-1,i)); elapsed=0;
@@ -1637,12 +1655,14 @@ function makeStory(root,id,slides,hooks){
     dots.forEach((d,k)=>{const [x,y]=PROJ(d[0],d[1]);if(d[2])g.insertAdjacentHTML("beforeend",`<text class="mlabel plabel" x="${+x+(d[4]?d[4]+8:6)}" y="${+y+4}" text-anchor="start" style="text-anchor:start">${d[2]}</text>`);
       g.insertAdjacentHTML("beforeend",`<circle class="dot${s.twinkle?" tw":""}${d[3]?" "+d[3]:""}" cx="${x}" cy="${y}" r="${d[4]||(s.twinkle?4:3)}"/>`);
       const el=g.lastElementChild; later(()=>el.classList.add("show"),t0+k*Math.min(220,2600/dots.length));});
-    const P=q(".pills"); P.innerHTML=""; P.classList.toggle("slow",!!s.slow);
+    const P=q(".pills"); P.innerHTML=""; P.classList.toggle("slow",!!s.slow); P.classList.toggle("tomap",!!s.tomap);
     (s.pills||[]).forEach((p,k)=>{
-      P.insertAdjacentHTML("beforeend",`<div class="pill${p.wide?" wide":""}">${p.sw?`<i class="sw ${p.sw}"></i>`:""}${p.c}<b></b></div>`);
+      P.insertAdjacentHTML("beforeend",`<div class="pill${p.wide?" wide":""}"${s.tomap?` data-c="${p.c}"`:""}>${p.sw?`<i class="sw ${p.sw}"></i>`:""}${s.tomap?`<i>${p.c}</i>`:p.c}<b></b></div>`);
       const el=P.lastElementChild, b=el.querySelector("b");
       if(p.to===undefined)b.textContent=p.txt; else b.textContent=NUM(p.from||0);
-      later(()=>{el.classList.add("show"); if(p.to!==undefined)count(b,p.from||0,p.to,p.txt)},p.at??(s.stagger?600+k*gap:250+k*160));
+      const at=p.at??(s.stagger?600+k*gap:250+k*160);
+      later(()=>{el.classList.add("show"); if(p.to!==undefined)count(b,p.from||0,p.to,p.txt)},at);
+      if(s.tomap)later(()=>{el.classList.add("onmap");place()},at+(REDUCED?0:900)); // each label glides to its country before the next one appears
     });
     q(".mark").style.left=s.tl+"%";
     if(s.candles){ // memorial flames light one by one, in date order; the list under the map keeps pace
@@ -1684,8 +1704,8 @@ const PEAK={Morocco:265000,Algeria:140000,Tunisia:105000,Libya:38000,Egypt:80000
 const INTRO=[
  {t:"More than two thousand years",tl:3,draw:true,dur:9000,
   h:`<p>Jews lived across North Africa long before Islam or the Arabic language arrived. Their ancestors came from the Land of Israel in antiquity, and North Africa became home too. In almost every town they were neighbours, craftsmen, traders, musicians, rabbis and scholars.</p><p>Here is their story in ten short steps.</p>`},
- {t:"When they arrived",tl:30,stagger:true,slow:true,red:true,dur:16000,on:["Egypt","Libya","Tunisia","Algeria","Morocco"],
-  pills:[{c:"Egypt",txt:"6th century BCE"},{c:"Libya",txt:"3rd century BCE"},{c:"Tunisia",txt:"2nd century CE"},{c:"Algeria",txt:"Roman times"},{c:"Morocco",txt:"2nd–3rd century CE"}],
+ {t:"When they arrived",tl:30,stagger:true,slow:true,tomap:true,red:true,dur:16000,on:["Egypt","Libya","Tunisia","Algeria","Morocco"],
+  pills:[{c:"Egypt",txt:"6th century BCE"},{c:"Libya",txt:"3rd century BCE"},{c:"Tunisia",txt:"2nd century CE"},{c:"Algeria",txt:"Roman times,\n3rd century CE"},{c:"Morocco",txt:"2nd–3rd century CE"}],
   h:`<p>The oldest firm records are in the east, and the story moves west. These are the earliest dates historians can prove.</p><p class="small">Local traditions go back further. Djerba's community dates itself to 586 BCE, the Jews of Ifrane in Morocco claim 361 BCE, and Morocco has legends of arrivals in Phoenician times.</p>`},
  {t:"Many communities, not one",tl:60,dur:20000,soft:ALLC,arrows:["sp1","sp2","liv"],
   h:rows([["Toshavim,","the “residents”, there since antiquity."],["Amazigh Jews","of the Atlas, the Sous and the desert’s edge, many speaking Tamazight."],["Megorashim,","the Sephardim: exiles from Spain and Portugal."],["Musta’arabim,","the old Arabic-speaking communities, a name used mainly in Egypt and the Levant."],["The Grana,","Jews from Livorno, mainly in Tunis, with families in Algiers and Tripoli too."],["Djerban Jews,","one of the oldest communities in the world."],["Libyan Jews","of Tripoli, Benghazi and the Nafusa mountains."]])},
