@@ -1661,9 +1661,12 @@ function makeStory(root,id,slides,hooks){
       el.textContent=NUM(from+(to-from)*e);
       if(k<1){if(el.isConnected)requestAnimationFrame(step)}else if(txt)el.textContent=txt;})(t0);
   }
-  function place(){ // move the date labels of a "tomap" slide from the row onto their countries
-    const P=q(".pills"), M=q("svg.map"); if(!P||!M)return;
-    const pr=P.getBoundingClientRect(), mr=M.getBoundingClientRect(), k=mr.width/MAPW;
+  function place(){ // date labels of a "tomap" slide: first above their date on the timeline, then on their country
+    const P=q(".pills"), M=q("svg.map"), TLE=q(".tl"); if(!P||!M)return;
+    const pr=P.getBoundingClientRect(), mr=M.getBoundingClientRect(), tr=TLE.getBoundingClientRect(), k=mr.width/MAPW;
+    qa(".pills.tomap .pill:not(.onmap)").forEach(el=>{if(el.dataset.tl===undefined)return;
+      const w=el.offsetWidth, cx=tr.left+tr.width*el.dataset.tl/100, left=Math.max(pr.left-12,Math.min(pr.right-w+12,cx-w/2)), top=tr.top-6-el.offsetHeight;
+      el.style.transform=`translate(${(left-pr.left-el.offsetLeft).toFixed(1)}px,${(top-pr.top-el.offsetTop).toFixed(1)}px)`;});
     qa(".pill.onmap").forEach(el=>{const a=TOMAP[el.dataset.c]; if(!a)return;
       const [x,y]=PROJ(a[0],a[1]), w=el.offsetWidth, h=el.querySelector("b").offsetHeight+(el.offsetHeight-el.clientHeight)+2*parseFloat(getComputedStyle(el).paddingTop);
       const left=Math.max(mr.left+2,Math.min(mr.right-w-2,mr.left+x*k-w/2)), top=Math.max(mr.top+1,mr.top+y*k-(a[2]?h:0));
@@ -1700,13 +1703,14 @@ function makeStory(root,id,slides,hooks){
       const el=g.lastElementChild; later(()=>el.classList.add("show"),t0+k*Math.min(220,2600/dots.length));});
     const P=q(".pills"); P.innerHTML=""; P.classList.toggle("slow",!!s.slow); P.classList.toggle("tomap",!!s.tomap);
     (s.pills||[]).forEach((p,k)=>{
-      P.insertAdjacentHTML("beforeend",`<div class="pill${p.wide?" wide":""}"${s.tomap?` data-c="${p.c}"`:""}>${p.sw?`<i class="sw ${p.sw}"></i>`:""}${s.tomap?`<i>${p.c}</i>`:p.c}<b></b></div>`);
+      P.insertAdjacentHTML("beforeend",`<div class="pill${p.wide?" wide":""}"${s.tomap?` data-c="${p.c}"${p.tl!==undefined?` data-tl="${p.tl}"`:""}`:""}>${p.sw?`<i class="sw ${p.sw}"></i>`:""}${s.tomap?`<i>${p.c}</i>`:p.c}<b></b></div>`);
       const el=P.lastElementChild, b=el.querySelector("b");
       if(p.to===undefined)b.textContent=p.txt; else b.textContent=NUM(p.from||0);
       const at=p.at??(s.stagger?600+k*gap:250+k*160);
       later(()=>{el.classList.add("show"); if(p.tl!==undefined)q(".mark").style.left=p.tl+"%"; if(p.to!==undefined)count(b,p.from||0,p.to,p.txt)},at);
       if(s.tomap)later(()=>{el.classList.add("onmap");place()},at+(REDUCED?0:900)); // each label glides to its country before the next one appears
     });
+    if(s.tomap){const ps=qa(".pills .pill"); ps.forEach(el=>el.style.transition="none"); place(); P.offsetWidth; ps.forEach(el=>el.style.transition="");} // labels wait, unseen, above their date
     q(".mark").style.left=(s.span?T(s.span[playing?0:1]):s.tl)+"%";
     if(s.candles||s.lit){ // memorial flames: earlier ones already burn (dimmed on a "dim" slide), new ones light one by one, the list under the map keeps pace
       const L=q(".clist"), seen={}, STEP=1500, T0=s.cstart??700, yx=T;
